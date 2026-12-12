@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Risk Predictor</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#f4f6fa;margin:0;color:#1c2330}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 16px}
+  h1{margin:0 0 4px} .sub{color:#5b6577;margin-bottom:20px}
+  form{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 4px #0001;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  label{display:flex;flex-direction:column;font-size:14px;gap:4px}
+  input,select{padding:8px;border:1px solid #c9d1de;border-radius:6px;font-size:15px}
+  button{grid-column:1/-1;padding:12px;border:0;border-radius:8px;background:#0f62fe;color:#fff;font-size:16px;cursor:pointer}
+  #result{margin-top:18px;padding:16px;border-radius:12px;background:#fff;display:none;box-shadow:0 1px 4px #0001}
+  .band{font-size:22px;font-weight:700} .err{color:#b3261e}
+  .note{font-size:13px;color:#5b6577;margin-top:18px}
+  @media(max-width:560px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Heart Disease Risk Predictor</h1>
+  <div class="sub">Model: {{ model_name }} &middot; test accuracy {{ accuracy }}%</div>
+  <form id="f">
+    <label>Age (years)<input name="age" type="number" required></label>
+    <label>Sex<select name="sex"><option value="1">Male</option><option value="0">Female</option></select></label>
+    <label>Chest pain type<select name="cp"><option value="0">Typical angina</option><option value="1">Atypical angina</option><option value="2">Non-anginal pain</option><option value="3">Asymptomatic</option></select></label>
+    <label>Resting blood pressure (mm Hg)<input name="trestbps" type="number" required></label>
+    <label>Cholesterol (mg/dl)<input name="chol" type="number" required></label>
+    <label>Fasting blood sugar &gt; 120 mg/dl<select name="fbs"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Resting ECG<select name="restecg"><option value="0">Normal</option><option value="1">ST-T abnormality</option><option value="2">LV hypertrophy</option></select></label>
+    <label>Max heart rate achieved<input name="thalach" type="number" required></label>
+    <label>Exercise-induced angina<select name="exang"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>ST depression (oldpeak)<input name="oldpeak" type="number" step="0.1" required></label>
+    <label>Slope of peak exercise ST<select name="slope"><option value="0">Upsloping</option><option value="1">Flat</option><option value="2">Downsloping</option></select></label>
+    <label>Major vessels coloured (0-4)<select name="ca"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Thalassemia<select name="thal"><option value="1">Normal</option><option value="2">Fixed defect</option><option value="3">Reversible defect</option><option value="0">Unknown</option></select></label>
+    <button type="submit">Predict risk</button>
+  </form>
+  <div id="result"></div>
+  <p class="note">Educational project only. This is not medical advice and must not be used to diagnose or treat any condition.</p>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const box = document.getElementById('result');
+  box.style.display = 'block';
+  const r = await fetch('/predict', {method:'POST', body:new FormData(e.target)});
+  const d = await r.json();
+  box.innerHTML = r.ok
+    ? `<div class="band">${d.band} risk</div><div>Model probability: ${d.probability}%</div>`
+    : `<div class="err">${d.error}</div>`;
+});
+</script>
+</body></html>
